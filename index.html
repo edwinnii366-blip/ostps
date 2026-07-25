@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Portal - Dashboard</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E%F0%9F%9A%91%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-primary: #07121f;
+      --bg-secondary: #0f172a;
+      --bg-tertiary: #172033;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --accent-blue: #58a6ff;
+      --accent-purple: #8b5cf6;
+      --border-primary: #243447;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --shadow: 0 16px 40px rgba(2, 8, 23, 0.2);
+    }
+
+    body.light-mode {
+      color-scheme: light;
+      --bg-primary: #f7f8fc;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #eef2ff;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --accent-blue: #2563eb;
+      --accent-purple: #7c3aed;
+      --border-primary: #d9e2ec;
+      --shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at top, var(--bg-tertiary), var(--bg-primary));
+      color: var(--text-primary);
+      min-height: 100vh;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    header {
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text-primary);
+      width: 100%;
+      padding: 22px 18px 18px;
+      text-align: center;
+      border-bottom: 1px solid var(--border-primary);
+      position: relative;
+      backdrop-filter: blur(8px);
+    }
+
+    body.light-mode header {
+      background: rgba(255, 255, 255, 0.95);
+    }
+
+    .version-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 4px 8px;
+      margin-left: 8px;
+      border-radius: 999px;
+      background: var(--accent-blue);
+      color: white;
+      vertical-align: middle;
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 10px;
+      color: var(--text-secondary);
+    }
+
+    .theme-toggle,
+    .menu-toggle,
+    .btn-reset,
+    .action-btn,
+    .footer-btn {
+      border: 1px solid var(--border-primary);
+      border-radius: 999px;
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .theme-toggle:hover,
+    .menu-toggle:hover,
+    .btn-reset:hover,
+    .action-btn:hover,
+    .footer-btn:hover {
+      transform: translateY(-1px);
+      background: var(--accent-blue);
+      color: white;
+    }
+
+    .theme-toggle {
+      width: 44px;
+      height: 44px;
+      font-size: 1rem;
+    }
+
+    .menu-toggle {
+      width: 46px;
+      height: 46px;
+      display: inline-flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+      padding: 0;
+    }
+
+    .menu-toggle span {
+      width: 18px;
+      height: 2px;
+      background: currentColor;
+      border-radius: 999px;
+      display: block;
+    }
+
+    nav {
+      display: none;
+      flex-direction: column;
+      width: 100%;
+      margin-top: 12px;
+      border: 1px solid var(--border-primary);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--bg-secondary);
+      box-shadow: var(--shadow);
+    }
+
+    nav.open {
+      display: flex;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: var(--text-primary);
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-primary);
+    }
+
+    nav a:last-child { border-bottom: 0; }
+
+    .controls-container {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: min(920px, calc(100% - 24px));
+      margin: 16px auto 0;
+      padding: 10px 12px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+    }
+
+    .search-icon { font-size: 1rem; }
+
+    #searchBar {
+      flex: 1;
+      border: 0;
+      outline: 0;
+      font-size: 1rem;
+      background: transparent;
+      color: var(--text-primary);
+    }
+
+    .btn-reset {
+      padding: 8px 12px;
+      font-size: 0.95rem;
+    }
+
+    .container {
+      width: min(1120px, calc(100% - 24px));
+      margin: 16px auto 24px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .alert-box,
+    .stats-grid > div,
+    .profile-card,
+    .panel,
+    .module-card,
+    .quick-link-card,
+    .modal-content,
+    .empty-state {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .alert-box {
+      padding: 14px 16px;
+      color: var(--text-secondary);
+      border-left: 4px solid var(--accent-blue);
+    }
+
+    .stats-grid {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stats-grid > div {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .stats-grid strong {
+      font-size: 1.2rem;
+    }
+
+    .profile-card {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-label {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-top: 4px;
+    }
+
+    .quick-links-grid,
+    .grid {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .quick-link-card,
+    .module-card {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .module-card {
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .module-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--card-accent, var(--accent-blue)) 0%, transparent 65%);
+      opacity: 0.14;
+      z-index: -1;
+      transition: opacity 0.2s ease;
+    }
+
+    .module-card:hover::before {
+      opacity: 0.26;
+    }
+
+    .quick-link-card:hover,
+    .module-card:hover {
+      border-color: var(--card-accent, var(--accent-blue));
+      transform: translateY(-1px);
+    }
+
+    .two-column {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: 1fr;
+    }
+
+    .panel {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-header,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-primary);
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-primary);
+    }
+
+    .task-item.done {
+      opacity: 0.72;
+    }
+
+    .task-item.done .task-text {
+      text-decoration: line-through;
+    }
+
+    .notes-area {
+      width: 100%;
+      min-height: 120px;
+      border-radius: 12px;
+      border: 1px solid var(--border-primary);
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      padding: 12px;
+      resize: vertical;
+    }
+
+    .favorite-chip,
+    .action-btn {
+      padding: 8px 10px;
+      font-size: 0.95rem;
+    }
+
+    .hidden { display: none !important; }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 8, 23, 0.7);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      width: min(100%, 480px);
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .modal-content input,
+    .modal-content select,
+    .modal-content textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-primary);
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .footer-tools {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    .footer-btn {
+      padding: 8px 12px;
+      font-size: 0.95rem;
+    }
+
+    .app-footer {
+      text-align: center;
+      padding: 18px 12px 30px;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .kbd-hint {
+      text-align: center;
+      padding: 0 16px 24px;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .auth-screen {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, var(--bg-tertiary), var(--bg-primary));
+      padding: 16px;
+      z-index: 2000;
+    }
+
+    .auth-card {
+      width: min(100%, 400px);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 26px 24px;
+    }
+
+    .auth-card label input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-primary);
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .auth-primary-btn {
+      width: 100%;
+      margin-top: 18px;
+      padding: 11px;
+      background: var(--accent-blue);
+      color: white;
+      font-weight: 600;
+    }
+
+    .auth-switch {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .auth-switch a {
+      color: var(--accent-blue);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .auth-error {
+      background: rgba(248, 113, 113, 0.12);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-primary);
+      font-size: 0.9rem;
+    }
+
+    .file-item-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    @media (min-width: 760px) {
+      .two-column {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .quick-links-grid,
+      .grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      nav {
+        display: flex !important;
+        flex-direction: row;
+        justify-content: center;
+        gap: 8px;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+        margin-top: 10px;
+      }
+
+      nav a {
+        border: 1px solid var(--border-primary);
+        border-radius: 999px;
+        padding: 8px 12px;
+      }
+
+      .menu-toggle {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <h1 style="margin:0 0 4px;">🎓 Student Portal</h1>
+      <p style="color:var(--text-secondary); margin:0 0 18px;">Sign in with your account — works on any device, and offline once loaded.</p>
+
+      <div id="authError" class="auth-error hidden"></div>
+
+      <div id="loginView">
+        <label>
+          <div style="margin-bottom:6px;">Email</div>
+          <input id="loginEmail" type="email" autocomplete="username" />
+        </label>
+        <label>
+          <div style="margin:12px 0 6px;">Password</div>
+          <input id="loginPassword" type="password" autocomplete="current-password" />
+        </label>
+        <button class="action-btn auth-primary-btn" id="loginSubmitBtn" type="button">Log In</button>
+        <div class="auth-switch">
+          New here? <a href="#" id="showSignupLink">Create an account</a>
+        </div>
+      </div>
+
+      <div id="signupView" class="hidden">
+        <label>
+          <div style="margin-bottom:6px;">Full Name</div>
+          <input id="signupName" type="text" autocomplete="name" />
+        </label>
+        <label>
+          <div style="margin:12px 0 6px;">Email</div>
+          <input id="signupEmail" type="email" autocomplete="username" />
+        </label>
+        <label>
+          <div style="margin:12px 0 6px;">Choose a password</div>
+          <input id="signupPassword" type="password" autocomplete="new-password" />
+        </label>
+        <button class="action-btn auth-primary-btn" id="signupSubmitBtn" type="button">Create Account</button>
+        <div class="auth-switch">
+          Already have an account? <a href="#" id="showLoginLink">Log in</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="appRoot" class="hidden">
+  <header>
+    <div class="top-row">
+      <div style="text-align:left;">
+        <h1 style="margin:0;">Student Portal <span class="version-badge">Beta 1.4</span></h1>
+        <h2 id="programNameDisplay" style="margin:6px 0 0; font-weight:500; font-size:1rem; color:var(--accent-blue);">Program Name</h2>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button id="settingsBtn" class="footer-btn" type="button" style="padding:8px 12px; font-size:0.85rem;">⚙️ Settings</button>
+        <button id="logoutBtn" class="footer-btn" type="button" style="padding:8px 12px; font-size:0.85rem;">Log Out</button>
+        <button id="themeToggle" class="theme-toggle" aria-label="Toggle theme" type="button">🌙</button>
+        <button id="menuToggle" class="menu-toggle" aria-label="Open navigation menu" aria-controls="mobileMenu" aria-expanded="false" type="button">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="header-meta">
+      <span id="liveClock">Loading Date...</span>
+      <span class="pill" id="welcomePill"></span>
+      <span class="pill" id="levelPill"></span>
+    </div>
+
+    <nav id="mobileMenu" aria-label="Primary navigation">
+      <a href="#modules">Modules</a>
+      <a href="#favorites">Favorites</a>
+      <a href="#tasks">Tasks</a>
+      <a href="#registration">Registration</a>
+      <a href="#finance">Finance</a>
+      <a href="#report">Report</a>
+    </nav>
+  </header>
+
+  <div class="controls-container">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchBar" placeholder="Search modules... (Press / to focus)" aria-label="Search modules" />
+    <button class="btn-reset" id="resetSearchBtn" type="button">↺ Reset</button>
+  </div>
+
+  <div id="searchEmptyState" class="empty-state hidden" role="status" aria-live="polite">
+    No modules match your search.
+  </div>
+
+  <div class="container">
+    <div class="alert-box" id="navigationTip">
+      Tip: Use the search bar or the navigation menu to jump quickly to your most important resources.
+    </div>
+
+    <div class="stats-grid" id="statsGrid"></div>
+
+    <div class="profile-card" id="profileCard"></div>
+
+    <div class="section-label">Quick Links</div>
+    <div class="quick-links-grid" id="quickLinksGrid"></div>
+
+    <div class="two-column">
+      <div class="panel" id="assignmentsPanel"></div>
+      <div class="panel" id="notesPanel"></div>
+    </div>
+
+    <div id="favoritesSection" class="hidden"></div>
+
+    <div class="section-label" id="modules">Registered Courses — <span id="modulesLevelLabel"></span></div>
+    <div class="grid" id="coreModulesGrid"></div>
+
+    <div class="section-label" id="registration">Course Registration</div>
+    <div class="panel" id="registrationPanel"></div>
+
+    <div class="section-label" id="finance">Finance Status</div>
+    <div class="panel" id="financePanel"></div>
+
+    <div class="section-label" id="report">Academic Report</div>
+    <div class="panel" id="reportPanel"></div>
+
+    <div class="section-label">Student Essentials</div>
+    <div class="grid" id="essentialsGrid"></div>
+  </div>
+
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-content">
+      <div class="panel-header">
+        <h3 id="settingsModalTitle" style="margin:0;">Settings</h3>
+        <button class="action-btn" id="closeSettingsModalBtn" type="button">✕</button>
+      </div>
+      <label>
+        <div style="margin-bottom:6px;">Program Name</div>
+        <input id="settingsProgramName" type="text" placeholder="e.g. BSc. Applied Computing" />
+      </label>
+      <label>
+        <div style="margin-bottom:6px;">Seat Number</div>
+        <input id="settingsSeatNumber" type="text" placeholder="e.g. SN-2026-0142" />
+      </label>
+      <label>
+        <div style="margin-bottom:6px;">Current Level</div>
+        <select id="settingsLevel">
+          <option value="100">Level 100</option>
+          <option value="200">Level 200</option>
+          <option value="300">Level 300</option>
+          <option value="400">Level 400</option>
+        </select>
+      </label>
+      <div class="row">
+        <button class="action-btn" id="cancelSettingsBtn" type="button">Cancel</button>
+        <button class="action-btn" style="background:var(--accent-blue); color:white;" id="saveSettingsBtn" type="button">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="assignmentModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-content">
+      <div class="panel-header">
+        <h3 id="modalTitle" style="margin:0;">Add Assignment</h3>
+        <button class="action-btn" id="closeModalBtn" type="button">✕</button>
+      </div>
+      <label>
+        <div style="margin-bottom:6px;">Assignment name</div>
+        <input id="assignmentName" type="text" placeholder="e.g. Submit reflective essay" />
+      </label>
+      <label>
+        <div style="margin-bottom:6px;">Due date</div>
+        <input id="assignmentDate" type="date" />
+      </label>
+      <label>
+        <div style="margin-bottom:6px;">Priority</div>
+        <select id="assignmentPriority">
+          <option value="normal">Normal</option>
+          <option value="soon">Soon</option>
+          <option value="urgent">Urgent</option>
+        </select>
+      </label>
+      <div class="row">
+        <button class="action-btn" id="cancelModalBtn" type="button">Cancel</button>
+        <button class="action-btn" style="background:var(--accent-blue); color:white;" id="saveAssignmentBtn" type="button">Save Assignment</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="moduleModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="moduleModalTitle">
+    <div class="modal-content" id="moduleModalContent">
+      <div class="panel-header">
+        <h3 id="moduleModalTitle" style="margin:0;">Module</h3>
+        <button class="action-btn" id="closeModuleModalBtn" type="button">✕</button>
+      </div>
+      <div id="moduleModalBody" style="color:var(--text-secondary); line-height:1.6;"></div>
+
+      <div>
+        <div class="row" style="margin-bottom:8px;">
+          <strong style="font-size:0.95rem;">📎 Saved Files</strong>
+          <button class="action-btn" id="moduleAddFileBtn" type="button">＋ Add File</button>
+          <input class="hidden" type="file" id="moduleFileInput" />
+        </div>
+        <div id="moduleFileList" style="display:grid; gap:6px;"></div>
+        <div style="font-size:0.78rem; color:var(--text-secondary); margin-top:6px;">
+          Synced to your account — open it from any device, even offline. Best for notes and small PDFs (~700KB max per file).
+        </div>
+      </div>
+
+      <div class="row">
+        <span class="pill" id="moduleModalFavPill">☆ Not favorited</span>
+        <button class="action-btn" id="moduleModalFavBtn" type="button">Toggle Favorite</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <div class="footer-tools">
+      <button class="footer-btn" id="exportDataBtn" type="button">Export Data</button>
+      <button class="footer-btn" id="importDataBtn" type="button">Import Data</button>
+      <input class="hidden" type="file" id="importFileInput" accept="application/json" />
+    </div>
+    <div style="margin-top:10px;">Built with passion and continuous learning.</div>
+    <div style="margin-top:6px;">© 2026 Student Portal — All Rights Reserved.</div>
+  </footer>
+
+  <div class="kbd-hint">
+    Press <kbd>/</kbd> to search • <kbd>Esc</kbd> to close menus
+  </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCqhgUkoVLECe-R2cGBQrSkNpal2E94Vnk",
+      authDomain: "student-portal-ef7ec.firebaseapp.com",
+      projectId: "student-portal-ef7ec",
+      storageBucket: "student-portal-ef7ec.firebasestorage.app",
+      messagingSenderId: "917328104774",
+      appId: "1:917328104774:web:d166be66cdbba42fe16947"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    db.enablePersistence({ synchronizeTabs: true }).catch((err) => {
+      console.warn("Offline persistence not enabled:", err.code);
+    });
+
+    const LEVELS = ["100", "200", "300", "400"];
+
+    const GRADE_POINTS = {
+      "A": 4.0, "B+": 3.5, "B": 3.0, "C+": 2.5, "C": 2.0, "D+": 1.5, "D": 1.0, "F": 0.0
+    };
+    const GRADE_OPTIONS = ["", "A", "B+", "B", "C+", "C", "D+", "D", "F"];
+
+    const COURSE_COLORS = ["#58a6ff", "#34d399", "#8b5cf6", "#fbbf24", "#f87171", "#22d3ee"];
+
+    const quickLinks = [
+      { name: "Moodle", href: "https://example.com", icon: "📘" },
+      { name: "Student Email", href: "https://example.com", icon: "📧" },
+      { name: "Institution Portal", href: "https://example.com", icon: "🏛️" },
+      { name: "Google Drive", href: "https://drive.google.com", icon: "🗂️" }
+    ];
+
+    const essentials = [
+      { name: "Library", href: "#", icon: "📚" },
+      { name: "Timetable", href: "#", icon: "🗓️" },
+      { name: "Help Desk", href: "#", icon: "🧑‍🏫" },
+      { name: "Academic Calendar", href: "#", icon: "📅" }
+    ];
+
+    const defaultState = {
+      theme: "dark",
+      favorites: ["100-1", "100-3"],
+      assignments: [
+        { id: 1, name: "Submit ethics reflection", due: "2026-08-01", priority: "urgent", done: false },
+        { id: 2, name: "Review security notes", due: "2026-08-03", priority: "soon", done: false }
+      ],
+      notes: "Keep your weekly goals visible and review the latest lab instructions before class.",
+      search: "",
+      moduleFiles: {},
+      programName: "BSc. Applied Computing",
+      seatNumber: "",
+      currentLevel: "100",
+      courses: {
+        "100": [
+          { id: "100-1", code: "CS101", name: "Applied Computing", subtitle: "Build practical systems", icon: "💻", color: "#58a6ff", description: "Hands-on programming and systems design, covering how to plan, build, and ship working software.", credits: 3, grade: "" },
+          { id: "100-2", code: "CS102", name: "Data Analysis", subtitle: "Turn metrics into insight", icon: "📊", color: "#34d399", description: "Working with real datasets to clean, visualize, and draw meaningful conclusions from numbers.", credits: 3, grade: "" },
+          { id: "100-3", code: "CS103", name: "Research Methods", subtitle: "Structured experimentation", icon: "🧪", color: "#8b5cf6", description: "Designing sound experiments, forming hypotheses, and evaluating evidence rigorously.", credits: 2, grade: "" },
+          { id: "100-4", code: "CS104", name: "Project Delivery", subtitle: "Launch with confidence", icon: "🚀", color: "#fbbf24", description: "Planning timelines, managing scope, and getting projects across the finish line on schedule.", credits: 3, grade: "" },
+          { id: "100-5", code: "CS105", name: "Leadership", subtitle: "Communication and influence", icon: "🎯", color: "#f87171", description: "Building the communication, delegation, and influence skills needed to lead a team.", credits: 2, grade: "" },
+          { id: "100-6", code: "CS106", name: "Security Labs", subtitle: "Secure-by-design thinking", icon: "🛡️", color: "#22d3ee", description: "Practical labs on thinking about security risks early and designing systems that resist them.", credits: 3, grade: "" }
+        ],
+        "200": [],
+        "300": [],
+        "400": []
+      },
+      finance: {
+        totalFees: 0,
+        paid: 0,
+        history: []
+      }
+    };
+
+    const state = { ...defaultState, moduleFiles: {} };
+    let currentUser = null;
+    let filesUnsubscribe = null;
+    let pendingSignupName = null;
+
+    // ---------- Cloud state persistence (Firestore) ----------
+    async function persistState() {
+      if (!currentUser) return;
+      const { moduleFiles, ...rest } = state;
+      try {
+        await db.collection("users").doc(currentUser.uid).set(rest, { merge: true });
+      } catch (err) {
+        console.error("Failed to sync to cloud:", err);
+      }
+    }
+
+    function subscribeToFiles(uid) {
+      if (filesUnsubscribe) filesUnsubscribe();
+      filesUnsubscribe = db.collection("users").doc(uid).collection("files")
+        .onSnapshot((snapshot) => {
+          const grouped = {};
+          snapshot.forEach(doc => {
+            const data = doc.data();
+            if (!grouped[data.moduleId]) grouped[data.moduleId] = [];
+            grouped[data.moduleId].push({ id: doc.id, name: data.name, size: data.size, dataUrl: data.dataUrl, addedAt: data.addedAt });
+          });
+          state.moduleFiles = grouped;
+          if (activeModuleId != null) renderModuleFiles(activeModuleId);
+        }, (err) => {
+          console.warn("Files listener error:", err);
+        });
+    }
+
+    async function loadUserData(user) {
+      currentUser = user;
+      try {
+        const doc = await db.collection("users").doc(user.uid).get();
+        if (doc.exists) {
+          Object.assign(state, defaultState, doc.data());
+        } else {
+          Object.assign(state, defaultState);
+          if (pendingSignupName) {
+            state.name = pendingSignupName;
+            pendingSignupName = null;
+          }
+          await persistState();
+        }
+      } catch (err) {
+        console.warn("Could not load cloud data, using defaults:", err);
+      }
+      state.moduleFiles = {};
+      subscribeToFiles(user.uid);
+      enterDashboard(state.name || user.email);
+    }
+    // ---------- End cloud state persistence ----------
+
+    // ---------- Firebase Authentication ----------
+    function showAuthError(message) {
+      const el = document.getElementById("authError");
+      el.textContent = message;
+      el.classList.remove("hidden");
+    }
+
+    function clearAuthError() {
+      document.getElementById("authError").classList.add("hidden");
+    }
+
+    function switchAuthView(view) {
+      clearAuthError();
+      document.getElementById("loginView").classList.toggle("hidden", view !== "login");
+      document.getElementById("signupView").classList.toggle("hidden", view !== "signup");
+    }
+
+    function setAuthLoading(isLoading) {
+      const loginBtn = document.getElementById("loginSubmitBtn");
+      const signupBtn = document.getElementById("signupSubmitBtn");
+      loginBtn.disabled = isLoading;
+      signupBtn.disabled = isLoading;
+      loginBtn.textContent = isLoading ? "Please wait…" : "Log In";
+      signupBtn.textContent = isLoading ? "Please wait…" : "Create Account";
+    }
+
+    function mapAuthError(err) {
+      const map = {
+        "auth/email-already-in-use": "That email already has an account on this portal. Try logging in instead.",
+        "auth/invalid-email": "That doesn't look like a valid email address.",
+        "auth/weak-password": "Password should be at least 6 characters.",
+        "auth/user-not-found": "No account found with that email.",
+        "auth/wrong-password": "Incorrect email or password.",
+        "auth/invalid-credential": "Incorrect email or password.",
+        "auth/network-request-failed": "No internet connection. Connect once to log in — after that it works offline."
+      };
+      return map[err.code] || (err.message || "Something went wrong. Please try again.");
+    }
+
+    function bindAuthEvents() {
+      document.getElementById("showSignupLink").addEventListener("click", (e) => {
+        e.preventDefault();
+        switchAuthView("signup");
+      });
+      document.getElementById("showLoginLink").addEventListener("click", (e) => {
+        e.preventDefault();
+        switchAuthView("login");
+      });
+
+      document.getElementById("signupSubmitBtn").addEventListener("click", async () => {
+        const name = document.getElementById("signupName").value.trim();
+        const email = document.getElementById("signupEmail").value.trim();
+        const password = document.getElementById("signupPassword").value;
+
+        if (!name || !email || !password) {
+          showAuthError("Please fill in your name, email, and password.");
+          return;
+        }
+        if (password.length < 6) {
+          showAuthError("Password should be at least 6 characters.");
+          return;
+        }
+
+        clearAuthError();
+        setAuthLoading(true);
+        pendingSignupName = name;
+        try {
+          await auth.createUserWithEmailAndPassword(email, password);
+          // onAuthStateChanged picks it up from here
+        } catch (err) {
+          pendingSignupName = null;
+          showAuthError(mapAuthError(err));
+        } finally {
+          setAuthLoading(false);
+        }
+      });
+
+      document.getElementById("loginSubmitBtn").addEventListener("click", async () => {
+        const email = document.getElementById("loginEmail").value.trim();
+        const password = document.getElementById("loginPassword").value;
+
+        if (!email || !password) {
+          showAuthError("Please enter your email and password.");
+          return;
+        }
+
+        clearAuthError();
+        setAuthLoading(true);
+        try {
+          await auth.signInWithEmailAndPassword(email, password);
+        } catch (err) {
+          showAuthError(mapAuthError(err));
+        } finally {
+          setAuthLoading(false);
+        }
+      });
+
+      [["loginEmail", "loginSubmitBtn"], ["loginPassword", "loginSubmitBtn"],
+       ["signupName", "signupSubmitBtn"], ["signupEmail", "signupSubmitBtn"], ["signupPassword", "signupSubmitBtn"]].forEach(([inputId, btnId]) => {
+        document.getElementById(inputId).addEventListener("keydown", (e) => {
+          if (e.key === "Enter") document.getElementById(btnId).click();
+        });
+      });
+    }
+
+    function enterDashboard(displayName) {
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("appRoot").classList.remove("hidden");
+      document.getElementById("welcomePill").textContent = `👤 ${displayName}`;
+      initPortal();
+    }
+
+    async function logout() {
+      if (filesUnsubscribe) {
+        filesUnsubscribe();
+        filesUnsubscribe = null;
+      }
+      await auth.signOut();
+    }
+
+    function handleAuthStateChange(user) {
+      if (user) {
+        loadUserData(user);
+      } else {
+        currentUser = null;
+        Object.assign(state, defaultState, { moduleFiles: {} });
+        document.getElementById("appRoot").classList.add("hidden");
+        document.getElementById("loginEmail").value = "";
+        document.getElementById("loginPassword").value = "";
+        switchAuthView("login");
+        document.getElementById("authScreen").classList.remove("hidden");
+      }
+    }
+    // ---------- End Firebase Authentication ----------
+
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // ---------- Course / GPA helpers ----------
+    function getCurrentCourses() {
+      if (!state.courses[state.currentLevel]) state.courses[state.currentLevel] = [];
+      return state.courses[state.currentLevel];
+    }
+
+    function calcLevelGPA(levelCourses) {
+      let qualityPoints = 0;
+      let credits = 0;
+      levelCourses.forEach(c => {
+        if (c.grade && GRADE_POINTS[c.grade] !== undefined) {
+          qualityPoints += GRADE_POINTS[c.grade] * c.credits;
+          credits += c.credits;
+        }
+      });
+      return credits > 0 ? qualityPoints / credits : null;
+    }
+
+    function calcCGPA() {
+      let qualityPoints = 0;
+      let credits = 0;
+      LEVELS.forEach(level => {
+        (state.courses[level] || []).forEach(c => {
+          if (c.grade && GRADE_POINTS[c.grade] !== undefined) {
+            qualityPoints += GRADE_POINTS[c.grade] * c.credits;
+            credits += c.credits;
+          }
+        });
+      });
+      return credits > 0 ? qualityPoints / credits : null;
+    }
+
+    function formatGPA(value) {
+      return value === null ? "—" : value.toFixed(2);
+    }
+    // ---------- End Course / GPA helpers ----------
+
+    let portalInitialized = false;
+
+    function initPortal() {
+      if (!portalInitialized) {
+        bindEvents();
+        setInterval(updateLiveClock, 1000);
+        portalInitialized = true;
+      }
+      updateTheme();
+      updateLiveClock();
+      renderAll();
+    }
+
+    function bindEvents() {
+      document.getElementById("logoutBtn").addEventListener("click", logout);
+      document.getElementById("themeToggle").addEventListener("click", toggleTheme);
+      const menuToggle = document.getElementById("menuToggle");
+      const nav = document.getElementById("mobileMenu");
+
+      menuToggle.addEventListener("click", () => {
+        const open = nav.classList.toggle("open");
+        menuToggle.setAttribute("aria-expanded", String(open));
+      });
+
+      nav.querySelectorAll("a").forEach(link => {
+        link.addEventListener("click", () => {
+          nav.classList.remove("open");
+          menuToggle.setAttribute("aria-expanded", "false");
+        });
+      });
+
+      document.getElementById("searchBar").addEventListener("input", (e) => {
+        state.search = e.target.value.trim();
+        persistState();
+        renderModules();
+      });
+
+      document.getElementById("resetSearchBtn").addEventListener("click", () => {
+        state.search = "";
+        document.getElementById("searchBar").value = "";
+        persistState();
+        renderModules();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          nav.classList.remove("open");
+          menuToggle.setAttribute("aria-expanded", "false");
+          closeModal();
+          closeModuleModal();
+          closeSettingsModal();
+        }
+
+        if (e.key === "/" && document.activeElement !== document.getElementById("searchBar")) {
+          e.preventDefault();
+          document.getElementById("searchBar").focus();
+        }
+      });
+
+      document.getElementById("exportDataBtn").addEventListener("click", exportData);
+      document.getElementById("importDataBtn").addEventListener("click", () => {
+        document.getElementById("importFileInput").click();
+      });
+
+      document.getElementById("importFileInput").addEventListener("change", async (ev) => {
+        const file = ev.target.files?.[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const imported = JSON.parse(text);
+          if (imported.assignments) state.assignments = imported.assignments;
+          if (imported.notes) state.notes = imported.notes;
+          if (imported.favorites) state.favorites = imported.favorites;
+          if (imported.theme) state.theme = imported.theme;
+          if (imported.programName) state.programName = imported.programName;
+          if (imported.seatNumber !== undefined) state.seatNumber = imported.seatNumber;
+          if (imported.currentLevel) state.currentLevel = imported.currentLevel;
+          if (imported.courses) state.courses = imported.courses;
+          if (imported.finance) state.finance = imported.finance;
+          persistState();
+          updateTheme();
+          renderAll();
+          alert("Data imported successfully. (Saved files are synced separately in the cloud and aren't affected by import/export.)");
+        } catch {
+          alert("Failed to import data. Please use a valid JSON export.");
+        } finally {
+          ev.target.value = "";
+        }
+      });
+
+      document.getElementById("saveAssignmentBtn").addEventListener("click", saveAssignment);
+      document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+      document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
+      document.getElementById("assignmentModal").addEventListener("click", (e) => {
+        if (e.target.id === "assignmentModal") closeModal();
+      });
+
+      document.getElementById("settingsBtn").addEventListener("click", openSettingsModal);
+      document.getElementById("closeSettingsModalBtn").addEventListener("click", closeSettingsModal);
+      document.getElementById("cancelSettingsBtn").addEventListener("click", closeSettingsModal);
+      document.getElementById("settingsModal").addEventListener("click", (e) => {
+        if (e.target.id === "settingsModal") closeSettingsModal();
+      });
+      document.getElementById("saveSettingsBtn").addEventListener("click", saveSettings);
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      persistState();
+      updateTheme();
+    }
+
+    function updateTheme() {
+      document.body.classList.toggle("light-mode", state.theme === "light");
+      const btn = document.getElementById("themeToggle");
+      btn.textContent = state.theme === "dark" ? "🌙" : "☀️";
+      btn.setAttribute("aria-label", state.theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+    }
+
+    function updateLiveClock() {
+      const el = document.getElementById("liveClock");
+      el.textContent = new Date().toLocaleString([], {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit"
+      });
+    }
+
+    function openSettingsModal() {
+      document.getElementById("settingsProgramName").value = state.programName;
+      document.getElementById("settingsSeatNumber").value = state.seatNumber;
+      document.getElementById("settingsLevel").value = state.currentLevel;
+      document.getElementById("settingsModal").classList.remove("hidden");
+    }
+
+    function closeSettingsModal() {
+      document.getElementById("settingsModal").classList.add("hidden");
+    }
+
+    function saveSettings() {
+      const programName = document.getElementById("settingsProgramName").value.trim();
+      const seatNumber = document.getElementById("settingsSeatNumber").value.trim();
+      const level = document.getElementById("settingsLevel").value;
+
+      state.programName = programName || "Untitled Program";
+      state.seatNumber = seatNumber;
+      state.currentLevel = level;
+      if (!state.courses[level]) state.courses[level] = [];
+
+      persistState();
+      closeSettingsModal();
+      renderAll();
+    }
+
+    function renderAll() {
+      renderHeaderInfo();
+      renderStats();
+      renderProfile();
+      renderQuickLinks();
+      renderAssignments();
+      renderNotes();
+      renderFavorites();
+      renderModules();
+      renderRegistration();
+      renderFinance();
+      renderReport();
+      renderEssentials();
+    }
+
+    function renderHeaderInfo() {
+      document.getElementById("programNameDisplay").textContent = state.programName;
+      document.getElementById("levelPill").textContent = `Level ${state.currentLevel}`;
+      document.getElementById("modulesLevelLabel").textContent = `Level ${state.currentLevel}`;
+    }
+
+    function renderStats() {
+      const courses = getCurrentCourses();
+      const cgpa = calcCGPA();
+      const stats = [
+        { label: "Registered Courses", value: courses.length },
+        { label: "Favorites", value: state.favorites.length },
+        { label: "Pending Tasks", value: state.assignments.filter(a => !a.done).length },
+        { label: "CGPA", value: formatGPA(cgpa) }
+      ];
+
+      document.getElementById("statsGrid").innerHTML = stats.map(item => `
+        <div>
+          <strong>${escapeHtml(item.value)}</strong>
+          <span style="color:var(--text-secondary);">${escapeHtml(item.label)}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderProfile() {
+      const balance = (state.finance.totalFees || 0) - (state.finance.paid || 0);
+      const financeStatus = balance <= 0 ? "Fees Cleared" : "Balance Owing";
+
+      document.getElementById("profileCard").innerHTML = `
+        <div class="row">
+          <div>
+            <strong style="font-size:1.06rem;">Welcome back, ${escapeHtml(state.name || "Student")}</strong>
+            <div style="color:var(--text-secondary); margin-top:4px;">${escapeHtml(state.programName)} • Level ${escapeHtml(state.currentLevel)}</div>
+          </div>
+          <span class="pill">Online Now</span>
+        </div>
+        <div class="row" style="flex-wrap:wrap;">
+          <span class="pill">🪑 Seat No: ${escapeHtml(state.seatNumber || "Not set")}</span>
+          <span class="pill">💳 ${escapeHtml(financeStatus)}</span>
+        </div>
+        <div style="color:var(--text-secondary); line-height:1.6;">
+          Your dashboard is synced locally and ready for quick access to modules, tasks, and resources.
+        </div>
+      `;
+    }
+
+    function renderQuickLinks() {
+      document.getElementById("quickLinksGrid").innerHTML = quickLinks.map(link => `
+        <a class="quick-link-card" href="${escapeHtml(link.href)}" target="_blank" rel="noopener noreferrer">
+          <strong>${escapeHtml(link.icon)} ${escapeHtml(link.name)}</strong>
+          <span style="color:var(--text-secondary); font-size:0.92rem;">Fast access to essentials</span>
+        </a>
+      `).join("");
+    }
+
+    function renderAssignments() {
+      const panel = document.getElementById("assignmentsPanel");
+      panel.innerHTML = `
+        <div class="panel-header">
+          <h3 style="margin:0;">Assignments</h3>
+          <button class="action-btn" id="openModalBtn" type="button">＋ Add Assignment</button>
+        </div>
+        <div style="display:grid; gap:8px;">
+          ${state.assignments.map(task => `
+            <label class="task-item ${task.done ? "done" : ""}">
+              <div class="row" style="justify-content:flex-start;">
+                <input type="checkbox" ${task.done ? "checked" : ""} data-id="${task.id}" />
+                <div class="task-text">
+                  <strong>${escapeHtml(task.name)}</strong>
+                  <div style="font-size:0.9rem; color:var(--text-secondary);">${escapeHtml(task.due || "No due date")} • ${escapeHtml(task.priority)}</div>
+                </div>
+              </div>
+              <button class="action-btn" data-delete-id="${task.id}" type="button">🗑️</button>
+            </label>
+          `).join("")}
+        </div>
+      `;
+
+      document.getElementById("openModalBtn").addEventListener("click", openModal);
+
+      panel.querySelectorAll('input[type="checkbox"]').forEach(box => {
+        box.addEventListener("change", (e) => {
+          const id = Number(e.target.dataset.id);
+          const task = state.assignments.find(a => a.id === id);
+          if (task) {
+            task.done = e.target.checked;
+            persistState();
+            renderAssignments();
+          }
+        });
+      });
+
+      panel.querySelectorAll("[data-delete-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.dataset.deleteId);
+          state.assignments = state.assignments.filter(a => a.id !== id);
+          persistState();
+          renderAssignments();
+        });
+      });
+    }
+
+    function renderNotes() {
+      const panel = document.getElementById("notesPanel");
+      panel.innerHTML = `
+        <div class="panel-header">
+          <h3 style="margin:0;">Notes</h3>
+          <span class="pill">Auto-saved</span>
+        </div>
+        <textarea class="notes-area" id="notesInput" aria-label="Quick notes">${escapeHtml(state.notes)}</textarea>
+      `;
+
+      document.getElementById("notesInput").addEventListener("input", (e) => {
+        state.notes = e.target.value;
+        persistState();
+      });
+    }
+
+    function renderFavorites() {
+      const favs = getCurrentCourses().filter(m => state.favorites.includes(m.id));
+      const section = document.getElementById("favoritesSection");
+      if (!favs.length) {
+        section.classList.add("hidden");
+        return;
+      }
+
+      section.classList.remove("hidden");
+      section.innerHTML = `
+        <div class="section-label">Favorites</div>
+        <div class="grid">
+          ${favs.map(item => `
+            <div class="module-card" style="--card-accent:${escapeHtml(item.color || "")};" data-open-module-id="${item.id}">
+              <div class="row">
+                <strong>${escapeHtml(item.icon)} ${escapeHtml(item.name)}</strong>
+                <button class="favorite-chip" data-fav-id="${item.id}" type="button">★</button>
+              </div>
+              <div style="color:var(--text-secondary); font-size:0.95rem;">${escapeHtml(item.subtitle)}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+
+      section.querySelectorAll("[data-fav-id]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.favId;
+          state.favorites = state.favorites.filter(x => x !== id);
+          persistState();
+          renderFavorites();
+          renderStats();
+          renderModules();
+        });
+      });
+
+      section.querySelectorAll("[data-open-module-id]").forEach(card => {
+        card.addEventListener("click", () => {
+          openModuleModal(card.dataset.openModuleId);
+        });
+      });
+    }
+
+    function renderModules() {
+      const search = state.search.toLowerCase();
+      const courses = getCurrentCourses();
+      const filtered = courses.filter(m => {
+        if (!search) return true;
+        return `${m.name} ${m.subtitle}`.toLowerCase().includes(search);
+      });
+
+      if (!courses.length) {
+        document.getElementById("coreModulesGrid").innerHTML = "";
+        document.getElementById("searchEmptyState").classList.remove("hidden");
+        document.getElementById("searchEmptyState").textContent = `No courses registered yet for Level ${state.currentLevel}. Use Course Registration below to add some.`;
+        return;
+      }
+
+      document.getElementById("coreModulesGrid").innerHTML = filtered.map(item => `
+        <div class="module-card" style="--card-accent:${escapeHtml(item.color || "")};" data-open-module-id="${item.id}">
+          <div class="row">
+            <strong>${escapeHtml(item.icon)} ${escapeHtml(item.name)}</strong>
+            <button class="favorite-chip" data-module-id="${item.id}" type="button">${state.favorites.includes(item.id) ? "★" : "☆"}</button>
+          </div>
+          <div style="color:var(--text-secondary); font-size:0.95rem;">${escapeHtml(item.code)} • ${escapeHtml(item.subtitle)}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("searchEmptyState").classList.toggle("hidden", filtered.length > 0 || !state.search);
+      document.getElementById("searchEmptyState").textContent = "No courses match your search.";
+
+      document.querySelectorAll("#coreModulesGrid [data-module-id]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.moduleId;
+          if (state.favorites.includes(id)) {
+            state.favorites = state.favorites.filter(x => x !== id);
+          } else {
+            state.favorites.push(id);
+          }
+          persistState();
+          renderFavorites();
+          renderStats();
+          renderModules();
+        });
+      });
+
+      document.querySelectorAll("#coreModulesGrid [data-open-module-id]").forEach(card => {
+        card.addEventListener("click", () => {
+          openModuleModal(card.dataset.openModuleId);
+        });
+      });
+    }
+
+    function renderEssentials() {
+      document.getElementById("essentialsGrid").innerHTML = essentials.map(item => `
+        <a class="module-card" href="${escapeHtml(item.href)}">
+          <strong>${escapeHtml(item.icon)} ${escapeHtml(item.name)}</strong>
+          <div style="color:var(--text-secondary); font-size:0.95rem;">Essential student resource</div>
+        </a>
+      `).join("");
+    }
+
+    // ---------- Course Registration ----------
+    function renderRegistration() {
+      const courses = getCurrentCourses();
+      const panel = document.getElementById("registrationPanel");
+      panel.innerHTML = `
+        <div class="panel-header">
+          <h3 style="margin:0;">Register a Course — Level ${escapeHtml(state.currentLevel)}</h3>
+          <span class="pill">${courses.length} registered</span>
+        </div>
+        <div class="row" style="align-items:flex-end; flex-wrap:wrap;">
+          <label style="flex:1; min-width:100px;">
+            <div style="margin-bottom:6px; font-size:0.85rem;">Course Code</div>
+            <input id="newCourseCode" type="text" placeholder="e.g. CS201" />
+          </label>
+          <label style="flex:2; min-width:160px;">
+            <div style="margin-bottom:6px; font-size:0.85rem;">Course Name</div>
+            <input id="newCourseName" type="text" placeholder="e.g. Machine Learning" />
+          </label>
+          <label style="width:100px;">
+            <div style="margin-bottom:6px; font-size:0.85rem;">Credits</div>
+            <input id="newCourseCredits" type="number" min="1" max="6" value="3" />
+          </label>
+          <button class="action-btn" id="addCourseBtn" type="button" style="background:var(--accent-blue); color:white;">＋ Register</button>
+        </div>
+        <div style="display:grid; gap:8px; margin-top:12px;">
+          ${courses.length ? courses.map(c => `
+            <div class="task-item">
+              <div class="task-text">
+                <strong>${escapeHtml(c.icon)} ${escapeHtml(c.code)} — ${escapeHtml(c.name)}</strong>
+                <div style="font-size:0.85rem; color:var(--text-secondary);">${escapeHtml(c.credits)} credit(s) ${c.grade ? `• Grade: ${escapeHtml(c.grade)}` : ""}</div>
+              </div>
+              <button class="action-btn" data-drop-course="${c.id}" type="button">Drop</button>
+            </div>
+          `).join("") : `<div style="color:var(--text-secondary); font-size:0.9rem;">No courses registered yet for this level.</div>`}
+        </div>
+      `;
+
+      document.getElementById("addCourseBtn").addEventListener("click", addCourse);
+      panel.querySelectorAll("[data-drop-course]").forEach(btn => {
+        btn.addEventListener("click", () => dropCourse(btn.dataset.dropCourse));
+      });
+    }
+
+    function addCourse() {
+      const code = document.getElementById("newCourseCode").value.trim();
+      const name = document.getElementById("newCourseName").value.trim();
+      const credits = Number(document.getElementById("newCourseCredits").value) || 3;
+
+      if (!code || !name) {
+        alert("Please enter both a course code and name.");
+        return;
+      }
+
+      const courses = getCurrentCourses();
+      const color = COURSE_COLORS[courses.length % COURSE_COLORS.length];
+      const newCourse = {
+        id: `${state.currentLevel}-${Date.now()}`,
+        code,
+        name,
+        subtitle: "Newly registered course",
+        icon: "📘",
+        color,
+        description: "Open this course card to save lecture files or notes for offline reading.",
+        credits,
+        grade: ""
+      };
+
+      state.courses[state.currentLevel].push(newCourse);
+      persistState();
+      renderAll();
+    }
+
+    function dropCourse(id) {
+      if (!confirm("Drop this course? It will be removed from your registered list (any saved files stay stored but hidden).")) return;
+      state.courses[state.currentLevel] = getCurrentCourses().filter(c => c.id !== id);
+      state.favorites = state.favorites.filter(x => x !== id);
+      persistState();
+      renderAll();
+    }
+    // ---------- End Course Registration ----------
+
+    // ---------- Finance ----------
+    function renderFinance() {
+      const panel = document.getElementById("financePanel");
+      const totalFees = state.finance.totalFees || 0;
+      const paid = state.finance.paid || 0;
+      const balance = totalFees - paid;
+      const status = balance <= 0 ? "Cleared ✅" : "Owing ⚠️";
+
+      panel.innerHTML = `
+        <div class="panel-header">
+          <h3 style="margin:0;">Finance Status</h3>
+          <span class="pill">${escapeHtml(status)}</span>
+        </div>
+        <div class="row" style="flex-wrap:wrap;">
+          <label style="flex:1; min-width:140px;">
+            <div style="margin-bottom:6px; font-size:0.85rem;">Total Fees (GH₵)</div>
+            <input id="financeTotalFees" type="number" min="0" value="${totalFees}" />
+          </label>
+          <button class="action-btn" id="saveTotalFeesBtn" type="button">Save</button>
+        </div>
+        <div class="stats-grid" style="grid-template-columns: repeat(2, minmax(0,1fr));">
+          <div><strong>GH₵ ${totalFees.toLocaleString()}</strong><span style="color:var(--text-secondary);">Total Fees</span></div>
+          <div><strong>GH₵ ${paid.toLocaleString()}</strong><span style="color:var(--text-secondary);">Amount Paid</span></div>
+          <div><strong style="color:${balance > 0 ? "var(--danger)" : "var(--success)"};">GH₵ ${balance.toLocaleString()}</strong><span style="color:var(--text-secondary);">Balance</span></div>
+          <div><strong>${state.finance.history.length}</strong><span style="color:var(--text-secondary);">Payments Logged</span></div>
+        </div>
+        <div class="row" style="flex-wrap:wrap; margin-top:6px;">
+          <label style="flex:1; min-width:140px;">
+            <div style="margin-bottom:6px; font-size:0.85rem;">Log a Payment (GH₵)</div>
+            <input id="financePaymentAmount" type="number" min="0" placeholder="e.g. 500" />
+          </label>
+          <button class="action-btn" id="logPaymentBtn" type="button" style="background:var(--accent-blue); color:white;">＋ Log Payment</button>
+        </div>
+        <div style="display:grid; gap:6px; margin-top:8px;">
+          ${state.finance.history.length ? state.finance.history.slice().reverse().map(h => `
+            <div class="file-item">
+              <span>GH₵ ${h.amount.toLocaleString()}</span>
+              <span style="color:var(--text-secondary); font-size:0.85rem;">${new Date(h.date).toLocaleDateString()}</span>
+            </div>
+          `).join("") : `<div style="color:var(--text-secondary); font-size:0.88rem;">No payments logged yet.</div>`}
+        </div>
+      `;
+
+      document.getElementById("saveTotalFeesBtn").addEventListener("click", () => {
+        const val = Number(document.getElementById("financeTotalFees").value) || 0;
+        state.finance.totalFees = val;
+        persistState();
+        renderAll();
+      });
+
+      document.getElementById("logPaymentBtn").addEventListener("click", () => {
+        const val = Number(document.getElementById("financePaymentAmount").value);
+        if (!val || val <= 0) {
+          alert("Enter a valid payment amount.");
+          return;
+        }
+        state.finance.paid = (state.finance.paid || 0) + val;
+        state.finance.history.push({ amount: val, date: new Date().toISOString() });
+        persistState();
+        renderAll();
+      });
+    }
+    // ---------- End Finance ----------
+
+    // ---------- Academic Report ----------
+    function renderReport() {
+      const panel = document.getElementById("reportPanel");
+      let html = "";
+      let anyCourses = false;
+
+      LEVELS.forEach(level => {
+        const courses = state.courses[level] || [];
+        if (!courses.length) return;
+        anyCourses = true;
+        const gpa = calcLevelGPA(courses);
+
+        html += `
+          <div style="margin-bottom:14px;">
+            <div class="row" style="margin-bottom:8px;">
+              <strong>Level ${level}</strong>
+              <span class="pill">GPA: ${formatGPA(gpa)}</span>
+            </div>
+            <div style="display:grid; gap:6px;">
+              ${courses.map(c => `
+                <div class="task-item">
+                  <div class="task-text">
+                    <strong>${escapeHtml(c.code)} — ${escapeHtml(c.name)}</strong>
+                    <div style="font-size:0.85rem; color:var(--text-secondary);">${escapeHtml(c.credits)} credit(s)</div>
+                  </div>
+                  <select data-grade-course="${c.id}" data-grade-level="${level}" style="padding:6px 8px; border-radius:8px; border:1px solid var(--border-primary); background:var(--bg-tertiary); color:var(--text-primary);">
+                    ${GRADE_OPTIONS.map(g => `<option value="${g}" ${c.grade === g ? "selected" : ""}>${g || "Not graded"}</option>`).join("")}
+                  </select>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      });
+
+      if (!anyCourses) {
+        html = `<div style="color:var(--text-secondary);">Register some courses to start building your academic report.</div>`;
+      }
+
+      const cgpa = calcCGPA();
+      html += `
+        <div class="row" style="border-top:1px solid var(--border-primary); padding-top:12px; margin-top:4px;">
+          <strong style="font-size:1.05rem;">Cumulative GPA (CGPA)</strong>
+          <span class="pill" style="font-size:1rem;">${formatGPA(cgpa)}</span>
+        </div>
+      `;
+
+      panel.innerHTML = html;
+
+      panel.querySelectorAll("[data-grade-course]").forEach(select => {
+        select.addEventListener("change", () => {
+          const level = select.dataset.gradeLevel;
+          const courseId = select.dataset.gradeCourse;
+          const course = (state.courses[level] || []).find(c => c.id === courseId);
+          if (course) {
+            course.grade = select.value;
+            persistState();
+            renderReport();
+            renderStats();
+          }
+        });
+      });
+    }
+    // ---------- End Academic Report ----------
+
+    let activeModuleId = null;
+
+    function openModuleModal(id) {
+      const item = getCurrentCourses().find(m => m.id === id);
+      if (!item) return;
+      activeModuleId = id;
+
+      const modalContent = document.getElementById("moduleModalContent");
+      modalContent.style.background = `linear-gradient(160deg, ${item.color}22, var(--bg-secondary) 55%)`;
+      modalContent.style.borderColor = item.color;
+
+      document.getElementById("moduleModalTitle").textContent = `${item.icon} ${item.name}`;
+      document.getElementById("moduleModalBody").innerHTML = `
+        <div style="color:var(--text-primary); font-weight:600; margin-bottom:6px;">${escapeHtml(item.code)} • ${escapeHtml(item.subtitle)}</div>
+        <div>${escapeHtml(item.description || "More details coming soon for this module.")}</div>
+        <div style="margin-top:8px; font-size:0.9rem;">Credits: ${escapeHtml(item.credits)} ${item.grade ? `• Grade: ${escapeHtml(item.grade)}` : ""}</div>
+      `;
+
+      updateModuleModalFavPill();
+      renderModuleFiles(id);
+      document.getElementById("moduleModal").classList.remove("hidden");
+    }
+
+    function formatFileSize(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    function renderModuleFiles(id) {
+      const files = state.moduleFiles[id] || [];
+      const list = document.getElementById("moduleFileList");
+
+      if (!files.length) {
+        list.innerHTML = `<div style="color:var(--text-secondary); font-size:0.88rem;">No files saved for this module yet.</div>`;
+        return;
+      }
+
+      list.innerHTML = files.map(f => `
+        <div class="file-item">
+          <span class="file-item-name">📄 ${escapeHtml(f.name)} <span style="color:var(--text-secondary);">(${formatFileSize(f.size)})</span></span>
+          <span style="display:flex; gap:6px;">
+            <button class="action-btn" data-open-file="${f.id}" type="button" style="padding:5px 9px; font-size:0.85rem;">Open</button>
+            <button class="action-btn" data-delete-file="${f.id}" type="button" style="padding:5px 9px; font-size:0.85rem;">🗑️</button>
+          </span>
+        </div>
+      `).join("");
+
+      list.querySelectorAll("[data-open-file]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const file = files.find(f => f.id === btn.dataset.openFile);
+          if (file) window.open(file.dataUrl, "_blank");
+        });
+      });
+
+      list.querySelectorAll("[data-delete-file]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          deleteModuleFile(btn.dataset.deleteFile);
+        });
+      });
+    }
+
+    function deleteModuleFile(fileId) {
+      if (!currentUser) return;
+      db.collection("users").doc(currentUser.uid).collection("files").doc(fileId).delete()
+        .catch(err => alert("Couldn't delete that file: " + (err.message || "")));
+    }
+
+    const MAX_FILE_BYTES = 700 * 1024; // ~700KB raw file (cloud document size limit)
+
+    function addModuleFile(id, file) {
+      if (!currentUser) return;
+      if (file.size > MAX_FILE_BYTES) {
+        alert(`That file is too large for cloud sync (limit ~${formatFileSize(MAX_FILE_BYTES)}). Try a smaller file or a compressed PDF.`);
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          await db.collection("users").doc(currentUser.uid).collection("files").add({
+            moduleId: id,
+            name: file.name,
+            size: file.size,
+            dataUrl: reader.result,
+            addedAt: new Date().toISOString()
+          });
+        } catch (err) {
+          alert("Couldn't save this file to the cloud: " + (err.message || ""));
+        }
+      };
+      reader.onerror = () => alert("Couldn't read that file. Please try again.");
+      reader.readAsDataURL(file);
+    }
+
+    function updateModuleModalFavPill() {
+      const isFav = state.favorites.includes(activeModuleId);
+      document.getElementById("moduleModalFavPill").textContent = isFav ? "★ Favorited" : "☆ Not favorited";
+    }
+
+    function closeModuleModal() {
+      document.getElementById("moduleModal").classList.add("hidden");
+      activeModuleId = null;
+    }
+
+    document.getElementById("closeModuleModalBtn").addEventListener("click", closeModuleModal);
+    document.getElementById("moduleModal").addEventListener("click", (e) => {
+      if (e.target.id === "moduleModal") closeModuleModal();
+    });
+    document.getElementById("moduleModalFavBtn").addEventListener("click", () => {
+      if (activeModuleId == null) return;
+      if (state.favorites.includes(activeModuleId)) {
+        state.favorites = state.favorites.filter(x => x !== activeModuleId);
+      } else {
+        state.favorites.push(activeModuleId);
+      }
+      persistState();
+      updateModuleModalFavPill();
+      renderFavorites();
+      renderStats();
+      renderModules();
+    });
+
+    document.getElementById("moduleAddFileBtn").addEventListener("click", () => {
+      document.getElementById("moduleFileInput").click();
+    });
+
+    document.getElementById("moduleFileInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (file && activeModuleId != null) {
+        addModuleFile(activeModuleId, file);
+      }
+      e.target.value = "";
+    });
+
+    function openModal() {
+      document.getElementById("assignmentModal").classList.remove("hidden");
+      document.getElementById("assignmentName").focus();
+    }
+
+    function closeModal() {
+      document.getElementById("assignmentModal").classList.add("hidden");
+      document.getElementById("assignmentName").value = "";
+      document.getElementById("assignmentDate").value = "";
+      document.getElementById("assignmentPriority").value = "normal";
+    }
+
+    function saveAssignment() {
+      const name = document.getElementById("assignmentName").value.trim();
+      if (!name) {
+        alert("Please enter an assignment name.");
+        return;
+      }
+
+      state.assignments.unshift({
+        id: Date.now(),
+        name,
+        due: document.getElementById("assignmentDate").value,
+        priority: document.getElementById("assignmentPriority").value,
+        done: false
+      });
+
+      persistState();
+      renderAssignments();
+      closeModal();
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "student-portal-export.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    bindAuthEvents();
+    auth.onAuthStateChanged(handleAuthStateChange);
+  </script>
+</body>
+</html>
